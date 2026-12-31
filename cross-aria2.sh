@@ -287,8 +287,9 @@ run_logged "aria2-configure" ../configure \
   --enable-shared=no \
   ARIA2_STATIC=yes \
   --with-sysroot="${SYSROOT}" \
-  CFLAGS="-O3 -march=x86-64-v3" \
-  CXXFLAGS="-O3 -march=x86-64-v3" \
+  --with-arch="x86-64-v3" \
+  CFLAGS="-O3" \
+  CXXFLAGS="-O3" \
   CPPFLAGS="-I${SYSROOT}/include" \
   LDFLAGS="-L${SYSROOT}/lib" \
   CC="${CC}" \

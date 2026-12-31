@@ -155,8 +155,6 @@ mkdir -p build && pushd build
 run_logged "openssl-configure" ../Configure \
   mingw64 \
   --cross-compile-prefix=x86_64-w64-mingw32- \
-  CC="${CC}" \
-  CXX="${CXX}" \
   --release \
   --prefix="${SYSROOT}" \
   --openssldir="${SYSROOT}/ssl" \

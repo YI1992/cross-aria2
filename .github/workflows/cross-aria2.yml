@@ -53,10 +53,16 @@ jobs:
             -o toolchain/toolchain.7z
           7z x -y -otoolchain toolchain/toolchain.7z
           ls -la toolchain/
-          # 找到解压后的工具链根目录（含 bin/x86_64-w64-mingw32-gcc）
-          TC_DIR=$(find toolchain -maxdepth 1 -type d -name 'x86_64-*' | head -1)
+          # 用 find 找 x86_64-w64-mingw32-gcc 文件，两次 dirname 得到工具链根目录
+          TC_BIN=$(find toolchain -type f -name 'x86_64-w64-mingw32-gcc' | head -1)
+          if [ -z "${TC_BIN}" ]; then
+            echo "!!! x86_64-w64-mingw32-gcc not found in toolchain/" >&2
+            exit 1
+          fi
+          TC_DIR=$(dirname "$(dirname "${TC_BIN}")")
+          TC_DIR="$(cd "${TC_DIR}" && pwd)"
           echo "TOOLCHAIN=${TC_DIR}" >> "${GITHUB_ENV}"
-          echo "TOOLCHAIN_DIR=${TC_DIR}" >> "${GITHUB_ENV}"
+          echo "TOOLCHAIN=${TC_DIR}"
           "${TC_DIR}/bin/x86_64-w64-mingw32-gcc" --version
 
       - name: build aria2

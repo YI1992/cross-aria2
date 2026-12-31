@@ -49,7 +49,7 @@ jobs:
         run: |
           mkdir -p toolchain
           curl -fL --retry 3 --retry-delay 5 \
-            "https://github.com/YI1992/gcc-mingw/releases/download/untagged-31116dae73b7625bc5f5/x86_64-16.2.0-14.0.0-posix-seh-ucrt-v3.7z" \
+            "https://github.com/YI1992/gcc-mingw/releases/download/x86_64-16.2.0-14.0.0-posix-seh-ucrt-r2/x86_64-16.2.0-14.0.0-posix-seh-ucrt-v3.7z" \
             -o toolchain/toolchain.7z
           7z x -y -otoolchain toolchain/toolchain.7z
           ls -la toolchain/

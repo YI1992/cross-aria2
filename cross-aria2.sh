@@ -8,17 +8,19 @@ source "${SCRIPT_DIR}/sources.sh"
 
 # ---------------------------------------------------------------------------
 # 工具链：从环境变量 TOOLCHAIN 读取路径（CI 里由 workflow 解压）
+# 转绝对路径，避免 PATH 里相对路径导致 cmake 找不到编译器
 # ---------------------------------------------------------------------------
 TOOLCHAIN="${TOOLCHAIN:?TOOLCHAIN not set (path to x86_64-...-ucrt-v3 toolchain)}"
+TOOLCHAIN="$(cd "${TOOLCHAIN}" && pwd)"
 export PATH="${TOOLCHAIN}/bin:${PATH}"
 
-# 交叉编译器前缀
-CC=x86_64-w64-mingw32-gcc
-CXX=x86_64-w64-mingw32-g++
-AR=x86_64-w64-mingw32-ar
-RANLIB=x86_64-w64-mingw32-ranlib
-STRIP=x86_64-w64-mingw32-strip
-WINDRES=x86_64-w64-mingw32-windres
+# 交叉编译器（绝对路径，cmake/ninja/configure 直接引用）
+CC="${TOOLCHAIN}/bin/x86_64-w64-mingw32-gcc"
+CXX="${TOOLCHAIN}/bin/x86_64-w64-mingw32-g++"
+AR="${TOOLCHAIN}/bin/x86_64-w64-mingw32-ar"
+RANLIB="${TOOLCHAIN}/bin/x86_64-w64-mingw32-ranlib"
+STRIP="${TOOLCHAIN}/bin/x86_64-w64-mingw32-strip"
+WINDRES="${TOOLCHAIN}/bin/x86_64-w64-mingw32-windres"
 
 # 依赖安装前缀（Windows 目标库）
 SYSROOT="${SYSROOT:-/opt/.ssl3}"
@@ -287,9 +289,8 @@ run_logged "aria2-configure" ../configure \
   --enable-shared=no \
   ARIA2_STATIC=yes \
   --with-sysroot="${SYSROOT}" \
-  --with-arch="x86-64-v3" \
-  CFLAGS="-O3" \
-  CXXFLAGS="-O3" \
+  CFLAGS="-O3 -march=x86-64-v3" \
+  CXXFLAGS="-O3 -march=x86-64-v3" \
   CPPFLAGS="-I${SYSROOT}/include" \
   LDFLAGS="-L${SYSROOT}/lib" \
   CC="${CC}" \

@@ -24,8 +24,8 @@ EXPAT_SHA256=61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa
 SQLITE_VERSION=autoconf-3550000
 SQLITE_SHA256=1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8
 
-"C-ARES_VERSION"=1.34.9
-"C-ARES_SHA256"=9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f
+CARES_VERSION=1.34.9
+CARES_SHA256=9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f
 
 OPENSSL_VERSION=3.5.10
 OPENSSL_SHA256=809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
@@ -140,7 +140,7 @@ function download_all()
   local dir="$1"
   ensure https://github.com/facebook/zstd/releases/download/v${ZSTD_VERSION}/zstd-${ZSTD_VERSION}.tar.gz                  ${ZSTD_SHA256}    "${dir}" "zstd-${ZSTD_VERSION}"
   ensure https://github.com/libexpat/libexpat/releases/download/R_${EXPAT_VERSION//./_}/expat-${EXPAT_VERSION}.tar.xz     ${EXPAT_SHA256}   "${dir}" "expat-${EXPAT_VERSION}"
-  ensure https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz                                  ${C-ARES_SHA256}   "${dir}" "c-ares-${C-ARES_VERSION}"
+  ensure https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz                                  ${CARES_SHA256}   "${dir}" "c-ares-${CARES_VERSION}"
   ensure https://www2.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz                                                      ${SQLITE_SHA256}  "${dir}"  "sqlite-${SQLITE_VERSION}"
   ensure https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz                                                 ${BROTLI_SHA256}   "${dir}" "brotli-${BROTLI_VERSION}"
   ensure https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz                        ${OPENSSL_SHA256}   "${dir}" "openssl-${OPENSSL_VERSION}"

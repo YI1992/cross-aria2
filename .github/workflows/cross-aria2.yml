@@ -38,8 +38,12 @@ jobs:
             make \
             curl \
             git \
+            libcppunit-dev \
+            libxml2-dev
             autoconf \
             automake \
+            autotools-dev \
+            autopoint \
             libtool \
             pkg-config \
             gcc \

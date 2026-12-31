@@ -179,7 +179,7 @@ run_logged "openssl-install" make install
 popd; popd
 
 # ---- c-ares ----
-pushd_build "${SOURCE}/c-ares-${C-ARES_VERSION}"
+pushd_build "${SOURCE}/c-ares-${CARES_VERSION}"
 run_logged "c-ares-configure" cmake -B build \
   -G Ninja \
   -DCMAKE_INSTALL_PREFIX="${SYSROOT}" \

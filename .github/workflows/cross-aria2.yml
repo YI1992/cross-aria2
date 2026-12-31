@@ -1,1 +1,103 @@
+name: cross-aria2
 
+on:
+  push:
+    tags:
+      - "aria2-*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag (overrides ref_name)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            ca-certificates \
+            xz-utils \
+            bzip2 \
+            p7zip \
+            cmake \
+            ninja-build \
+            make \
+            curl \
+            git \
+            autoconf \
+            automake \
+            libtool \
+            pkg-config \
+            gcc \
+            g++
+
+      - name: download toolchain
+        run: |
+          mkdir -p toolchain
+          curl -fL --retry 3 --retry-delay 5 \
+            "https://github.com/YI1992/gcc-mingw/releases/download/untagged-31116dae73b7625bc5f5/x86_64-16.2.0-14.0.0-posix-seh-ucrt-v3.7z" \
+            -o toolchain/toolchain.7z
+          7z x -y -otoolchain toolchain/toolchain.7z
+          ls -la toolchain/
+          # 找到解压后的工具链根目录（含 bin/x86_64-w64-mingw32-gcc）
+          TC_DIR=$(find toolchain -maxdepth 1 -type d -name 'x86_64-*' | head -1)
+          echo "TOOLCHAIN=${TC_DIR}" >> "${GITHUB_ENV}"
+          echo "TOOLCHAIN_DIR=${TC_DIR}" >> "${GITHUB_ENV}"
+          "${TC_DIR}/bin/x86_64-w64-mingw32-gcc" --version
+
+      - name: build aria2
+        env:
+          JOBS: 4
+        run: bash cross-aria2.sh
+
+      - name: upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: aria2-v3
+          path: /opt/aria2.ssl3-v3.7z
+          retention-days: 1
+
+      - name: upload logs
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: build-logs
+          path: logs/
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-26.04
+    steps:
+      - name: download artifact
+        uses: actions/download-artifact@v8
+        with:
+          path: ./artifacts
+          pattern: aria2-v3
+          merge-multiple: true
+
+      - name: list files
+        run: ls -la ./artifacts/
+
+      - name: Make Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          draft: true
+          prerelease: false
+          fail_on_unmatched_files: true
+          files: ./artifacts/*.7z

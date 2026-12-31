@@ -42,7 +42,6 @@ jobs:
             libxml2-dev
             autoconf \
             automake \
-            autotools-dev \
             autopoint \
             libtool \
             pkg-config \

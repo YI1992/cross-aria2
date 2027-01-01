@@ -86,7 +86,7 @@ jobs:
           name: aria2-${{ matrix.uarch }}
           path: |
             /opt/aria2.ssl3-${{ matrix.uarch }}.7z
-            /opt/aria2.git.7z
+            /opt/aria2-${{ matrix.uarch }}.git.7z
           retention-days: 1
 
       - name: upload logs

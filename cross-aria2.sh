@@ -70,7 +70,7 @@ if [ ! -d "${SOURCE}/libssh2.git" ]; then
   run_logged "clone-libssh2" git clone https://github.com/libssh2/libssh2.git "${SOURCE}/libssh2.git"
 fi
 if [ ! -d "${SOURCE}/aria2.git" ]; then
-  run_logged "clone-aria2" git clone --depth=1 https://github.com/aria2/aria2.git "${SOURCE}/aria2.git"
+  run_logged "clone-aria2" git clone --depth=1 https://github.com/motrixapp/aria2.git "${SOURCE}/aria2.git"
 fi
 
 # ===========================================================================
@@ -302,7 +302,7 @@ run_logged "aria2-configure" ../configure \
   --with-sysroot="${SYSROOT}" \
   --with-arch="${ARIA2_ARCH}" \
   CFLAGS="${ARIA2_OPT}" \
-  CXXFLAGS="${ARIA2_OPT}" \
+  CXXFLAGS="${ARIA2_OPT} -std=gnu++17" \
   CPPFLAGS="-I${SYSROOT}/include" \
   LDFLAGS="-L${SYSROOT}/lib" \
   CC="${CC}" \

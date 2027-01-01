@@ -314,6 +314,6 @@ run_logged "7z-pack-bin" 7z a "${ARIA2_PREFIX}.7z" .
 popd
 
 # 2. aria2.git 源码树（含 autoreconf -i 生成的 configure 等，不含 build/）
-pushd "${SOURCE}"
-run_logged "7z-pack-src" 7z a -o/opt "aria2.git.7z" aria2.git
+pushd /opt
+run_logged "7z-pack-src" 7z a "aria2.git.7z" "${SOURCE}/aria2.git"
 popd

@@ -70,7 +70,7 @@ if [ ! -d "${SOURCE}/libssh2.git" ]; then
   run_logged "clone-libssh2" git clone https://github.com/libssh2/libssh2.git "${SOURCE}/libssh2.git"
 fi
 if [ ! -d "${SOURCE}/aria2.git" ]; then
-  run_logged "clone-aria2" git clone https://github.com/aria2/aria2.git "${SOURCE}/aria2.git"
+  run_logged "clone-aria2" git clone --depth=1 https://github.com/aria2/aria2.git "${SOURCE}/aria2.git"
 fi
 
 # ===========================================================================
@@ -315,5 +315,5 @@ popd
 
 # 2. aria2.git 源码树（含 autoreconf -i 生成的 configure 等，不含 build/）
 pushd "${SOURCE}"
-run_logged "7z-pack-src" 7z a "${ARIA2_PREFIX}-${UARCH}-src.7z" aria2.git
+run_logged "7z-pack-src" 7z a "aria2.git.7z" aria2.git
 popd

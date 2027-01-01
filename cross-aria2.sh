@@ -262,7 +262,7 @@ popd; popd
 # ===========================================================================
 # aria2
 # ===========================================================================
-pushd_build "${SOURCE}/motrix-aria2.git"
+pushd_build "${SOURCE}/aria2.git"
 run_logged "aria2-autoreconf" autoreconf -i
 mkdir -p build && pushd build
 run_logged "aria2-configure" ../configure \
@@ -290,7 +290,7 @@ run_logged "aria2-configure" ../configure \
   --with-arch="x86-64-v3" \
   CFLAGS="-O3" \
   CXXFLAGS="-O3" \
-  CPPFLAGS="-DARIA2_MOTRIX_HERMETIC_OPENSSL=1 -I${SYSROOT}/include" \
+  CPPFLAGS="-I${SYSROOT}/include" \
   LDFLAGS="-L${SYSROOT}/lib" \
   CC="${CC}" \
   CXX="${CXX}" \

@@ -288,8 +288,8 @@ run_logged "aria2-configure" ../configure \
   ARIA2_STATIC=yes \
   --with-sysroot="${SYSROOT}" \
   --with-arch="x86-64-v3" \
-  CFLAGS="-O3" \
-  CXXFLAGS="-O3" \
+  CFLAGS="-O3 -std=gnu17" \
+  CXXFLAGS="-O3 -std=gnu17" \
   CPPFLAGS="-I${SYSROOT}/include" \
   LDFLAGS="-L${SYSROOT}/lib" \
   CC="${CC}" \

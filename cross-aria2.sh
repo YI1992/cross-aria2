@@ -310,10 +310,10 @@ popd
 # ===========================================================================
 # 1. aria2 安装产物（bin/ 下的文件，不含 bin/ 目录层级）
 pushd "${ARIA2_PREFIX}/bin"
-run_logged "7z-pack-bin" 7z a "${ARIA2_PREFIX}-${UARCH}.7z" .
+run_logged "7z-pack-bin" 7z a "${ARIA2_PREFIX}.7z" .
 popd
 
 # 2. aria2.git 源码树（含 autoreconf -i 生成的 configure 等，不含 build/）
 pushd "${SOURCE}"
-run_logged "7z-pack-src" 7z a "aria2.git.7z" aria2.git
+run_logged "7z-pack-src" 7z a -o/opt "aria2.git.7z" aria2.git
 popd

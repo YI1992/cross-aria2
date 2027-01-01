@@ -264,6 +264,12 @@ popd; popd
 # ===========================================================================
 # aria2
 # ===========================================================================
+if [ "${UARCH}" == "v2" ]; then
+  ARIA2_EXTRA='--with-arch=x86-64-v2 CFLAGS="-O2" CXXFLAGS="-O2"'
+elif [ "${UARCH}" == "v3" ]; then
+  ARIA2_EXTRA='--with-arch=x86-64-v3 CFLAGS="-O3" CXXFLAGS="-O3"'
+fi
+
 pushd_build "${SOURCE}/aria2.git"
 run_logged "aria2-autoreconf" autoreconf -i
 mkdir -p build && pushd build
@@ -289,9 +295,7 @@ run_logged "aria2-configure" ../configure \
   --enable-shared=no \
   ARIA2_STATIC=yes \
   --with-sysroot="${SYSROOT}" \
-  --with-arch="x86-64-${UARCH}" \
-  CFLAGS="-O3" \
-  CXXFLAGS="-O3" \
+  ${ARIA2_EXTRA} \
   CPPFLAGS="-I${SYSROOT}/include" \
   LDFLAGS="-L${SYSROOT}/lib" \
   CC="${CC}" \

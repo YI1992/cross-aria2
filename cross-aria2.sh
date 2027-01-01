@@ -265,9 +265,14 @@ popd; popd
 # aria2
 # ===========================================================================
 if [ "${UARCH}" == "v2" ]; then
-  ARIA2_EXTRA=(--with-arch=x86-64-v2 CFLAGS=-O2 CXXFLAGS=-O2)
+  ARIA2_ARCH="x86-64-v2"
+  ARIA2_OPT="-O2"
 elif [ "${UARCH}" == "v3" ]; then
-  ARIA2_EXTRA=(--with-arch=x86-64-v3 CFLAGS=-O3 CXXFLAGS=-O3)
+  ARIA2_ARCH="x86-64-v3"
+  ARIA2_OPT="-O3"
+else
+  echo "Unsupported UARCH: ${UARCH} (use v2|v3)" >&2
+  exit 1
 fi
 
 pushd_build "${SOURCE}/aria2.git"
@@ -295,7 +300,9 @@ run_logged "aria2-configure" ../configure \
   --enable-shared=no \
   ARIA2_STATIC=yes \
   --with-sysroot="${SYSROOT}" \
-  ${ARIA2_EXTRA} \
+  --with-arch="${ARIA2_ARCH}" \
+  CFLAGS="${ARIA2_OPT}" \
+  CXXFLAGS="${ARIA2_OPT}" \
   CPPFLAGS="-I${SYSROOT}/include" \
   LDFLAGS="-L${SYSROOT}/lib" \
   CC="${CC}" \

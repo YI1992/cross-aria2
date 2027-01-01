@@ -265,9 +265,9 @@ popd; popd
 # aria2
 # ===========================================================================
 if [ "${UARCH}" == "v2" ]; then
-  ARIA2_EXTRA='--with-arch=x86-64-v2 CFLAGS="-O2" CXXFLAGS="-O2"'
+  ARIA2_EXTRA=(--with-arch=x86-64-v2 CFLAGS=-O2 CXXFLAGS=-O2)
 elif [ "${UARCH}" == "v3" ]; then
-  ARIA2_EXTRA='--with-arch=x86-64-v3 CFLAGS="-O3" CXXFLAGS="-O3"'
+  ARIA2_EXTRA=(--with-arch=x86-64-v3 CFLAGS=-O3 CXXFLAGS=-O3)
 fi
 
 pushd_build "${SOURCE}/aria2.git"

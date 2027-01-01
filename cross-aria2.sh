@@ -22,28 +22,31 @@ RANLIB="${TOOLCHAIN}/bin/x86_64-w64-mingw32-ranlib"
 STRIP="${TOOLCHAIN}/bin/x86_64-w64-mingw32-strip"
 WINDRES="${TOOLCHAIN}/bin/x86_64-w64-mingw32-windres"
 
-# 依赖安装前缀（Windows 目标库）
-SYSROOT="${SYSROOT:-/opt/.ssl3}"
+# UARCH：v2 或 v3，由环境变量传入
+UARCH="${UARCH:-v3}"
+
+# 依赖安装前缀（Windows 目标库，按 uarch 隔离）
+SYSROOT="${SYSROOT:-/opt/.ssl3-${UARCH}}"
 # aria2 安装前缀
-ARIA2_PREFIX="${ARIA2_PREFIX:-/opt/aria2.ssl3}"
+ARIA2_PREFIX="${ARIA2_PREFIX:-/opt/aria2.ssl3-${UARCH}}"
 # 源码目录
 SOURCE="${SOURCE:-$(pwd)/source}"
 LOG_DIR="${LOG_DIR:-$(pwd)/logs}"
 mkdir -p "${LOG_DIR}" "${SOURCE}" "${SYSROOT}"
 
 # ---------------------------------------------------------------------------
-# 日志封装
+# 日志封装（时间戳用东八区）
 # ---------------------------------------------------------------------------
 function run_logged()
 {
   local log_name="$1"; shift
   local log_file="${LOG_DIR}/${log_name}.log"
-  echo "[$(date '+%H:%M:%S')] >>> ${log_name}"
+  echo "[$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')] >>> ${log_name}"
   if "$@" >"${log_file}" 2>&1; then
-    echo "[$(date '+%H:%M:%S')] <<< ${log_name} OK ($(wc -l < "${log_file}") lines)"
+    echo "[$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')] <<< ${log_name} OK ($(wc -l < "${log_file}") lines)"
   else
     local rc=$?
-    echo "[$(date '+%H:%M:%S')] !!! ${log_name} FAILED (rc=${rc}), tail:"
+    echo "[$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')] !!! ${log_name} FAILED (rc=${rc}), tail:"
     tail -n 40 "${log_file}"
     exit "${rc}"
   fi
@@ -109,7 +112,6 @@ run_logged "libuv-configure" cmake -B build \
   -DBUILD_TESTING=OFF
 run_logged "libuv-build" ninja -C build -j"${JOBS:-4}"
 run_logged "libuv-install" ninja -C build install/strip
-# libuv-static.pc → libuv.pc
 run_logged "libuv-pc" cp -uv "${SYSROOT}/lib/pkgconfig/libuv-static.pc" "${SYSROOT}/lib/pkgconfig/libuv.pc"
 popd
 
@@ -287,7 +289,7 @@ run_logged "aria2-configure" ../configure \
   --enable-shared=no \
   ARIA2_STATIC=yes \
   --with-sysroot="${SYSROOT}" \
-  --with-arch="x86-64-v3" \
+  --with-arch="x86-64-${UARCH}" \
   CFLAGS="-O3" \
   CXXFLAGS="-O3" \
   CPPFLAGS="-I${SYSROOT}/include" \
@@ -297,9 +299,21 @@ run_logged "aria2-configure" ../configure \
   PKG_CONFIG_PATH="${SYSROOT}/lib/pkgconfig"
 run_logged "aria2-build" make -j"${JOBS:-4}"
 run_logged "aria2-install" make install-strip
-popd; popd
+popd
+
+# 删除 build/ 目录（保留 autoreconf -i 后的源码树，可直接 ./configure）
+run_logged "aria2-clean" rm -rf build
+popd
 
 # ===========================================================================
 # 打包
 # ===========================================================================
-run_logged "7z-pack" 7z a "${ARIA2_PREFIX}-v3.7z" "${ARIA2_PREFIX}/bin/"
+# 1. aria2 安装产物（bin/ 下的文件，不含 bin/ 目录层级）
+pushd "${ARIA2_PREFIX}/bin"
+run_logged "7z-pack-bin" 7z a "${ARIA2_PREFIX}-${UARCH}.7z" .
+popd
+
+# 2. aria2.git 源码树（含 autoreconf -i 生成的 configure 等，不含 build/）
+pushd "${SOURCE}"
+run_logged "7z-pack-src" 7z a "${ARIA2_PREFIX}-${UARCH}-src.7z" aria2.git
+popd

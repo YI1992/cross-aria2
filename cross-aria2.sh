@@ -326,5 +326,5 @@ popd
 
 # 2. aria2.git 源码树（含 autoreconf -i 生成的 configure 等，不含 build/）
 pushd /opt
-run_logged "7z-pack-src" 7z a "aria2.git.7z" "${SOURCE}/aria2.git"
+run_logged "7z-pack-src" 7z a "aria2-${UARCH}.git.7z" "${SOURCE}/aria2.git"
 popd

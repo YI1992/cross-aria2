@@ -303,7 +303,7 @@ run_logged "aria2-configure" ../configure \
   --with-arch="${ARIA2_ARCH}" \
   CFLAGS="${ARIA2_OPT}" \
   CXXFLAGS="${ARIA2_OPT} -std=gnu++17" \
-  CPPFLAGS="-I${SYSROOT}/include" \
+  CPPFLAGS="-DARIA2_MOTRIX_HERMETIC_OPENSSL=1 -I${SYSROOT}/include" \
   LDFLAGS="-L${SYSROOT}/lib" \
   CC="${CC}" \
   CXX="${CXX}" \
